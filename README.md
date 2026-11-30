@@ -1,5 +1,5 @@
 # Tree species classification project from Sentinel-2 and ENMAP satellite time series
-**Course project for Introduction to Data Science (IDS 2026) Group 4 - Mirian Valk, Joonatan Kama, Martin Aavastik**
+**Course project for Introduction to Data Science (IDS 2026) Group 4D - Mirian Valk, Joonatan Kama, Martin Aavastik**
 
 ## Overview
 Traditional methods for tree species identification require lots of manual labor and specialized expertise.
