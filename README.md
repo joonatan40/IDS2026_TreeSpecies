@@ -1,4 +1,4 @@
-# Tree species classification project using Sentinel-2 and ENMAP satellite images
+# Tree species classification project using Sentinel-2 and EnMAP satellite images
 **Course project for Introduction to Data Science (IDS 2026) Group 4D - Mirian Valk, Joonatan Kama, Martin Aavastik**
 
 ## Overview
@@ -12,7 +12,7 @@ The framework of this project is based on Liis Lille's masters thesis: https://g
 - **Imagery:** Sentinel-2 L2A (Copernicus) and EnMAP hyperspectral scenes.
 - **Study areas:** three 10 × 10 km areas: `pohja_eesti`, `tartumaa`, `louna_eesti`. All forest stands that are located in these areas.
 - **Classes (7):** `MA`, `KS`, `KU`, `LV`, `LM`, `HB`, `MUU` (dominant tree species groups from the forest registry).
-- **Baseline model:** random forest on Sentinel-2 pixels labelled with forest registry stands.
+- **Baseline model:** Random Forest using stand-level Sentinel-2 features and dominant species labels from the forest registry.
 
 ## Repository structure
 
@@ -23,61 +23,65 @@ The framework of this project is based on Liis Lille's masters thesis: https://g
 ├── DataImport.ipynb       # Data import and first exploration
 ├── IDS2026_HW07.ipynb     # Homework 07
 ├── IDS2026_HW10.ipynb     # Homework 10
+├── TreeSpecies_RF.ipynb   # Final Random Forest models and evaluation
 ├── requirements.txt       # Python dependencies
 └── README.md
 ```
 
-## Method (Sentinel-2 baseline)
+## Method
 
 1. Download forest registry stands for each study area and reproject to EPSG:3301.
-2. Clip Sentinel-2 scenes to the bounding boxes of the stand extracts.
-3. 
-4. Sample pixels inside stands and label them with the stand's dominant species class.
-5. Separate data into train and test samples (70-30).
-6. Train a random forest on training dataset.
-7. Validate on the test data.
+2. Clip Sentinel-2 and EnMAP imagery to the bounding boxes of the study areas.
+3. Extract mean spectral features from valid pixels within each forest stand, using a 10 m inner buffer to reduce boundary effects. Sentinel-2 features include 10 spectral bands and four vegetation indices (NDVI, NDRE, NDMI and NBR).
+4. Label each forest stand with its dominant tree species from the forest registry.
+5. Prepare two datasets: Sentinel-2 only and Sentinel-2 combined with EnMAP. Split each dataset randomly into 70% training and 30% test data across the three study areas.
+6. Train two Random Forest classifiers on each dataset:
+   - **Flat Random Forest:** directly predicts the dominant tree species.
+   - **Hierarchical Random Forest:** first predicts the tree group (coniferous, deciduous or other), then applies group-specific classifiers to predict the species.
+7. Evaluate the models using accuracy, macro F1-score and balanced accuracy.
 
-The random forest setup follows the hierarchical RF approach of the [LiisL/TreeSpecies](https://github.com/LiisL/TreeSpecies) thesis repository.
+The Random Forest classifiers use 400 trees, a minimum leaf size of 2 and balanced class weights. Missing feature values are handled using median imputation. The hierarchical approach follows the [LiisL/TreeSpecies](https://github.com/LiisL/TreeSpecies) thesis repository.
 
-## Preliminary results
+## Results
 
-We used North Estonia and Tartu county for model selection and held out South Estonia for the final test. All models were evaluated on the same 651 South Estonia forest stands with usable data from both sensors. The majority-class baseline always predicted birch (KS), the most common class in the training data.
+The final experiment compares flat and hierarchical Random Forest classifiers using Sentinel-2 alone and combined Sentinel-2 and EnMAP features. The combined dataset contains 1,248 forest stands (873 training and 375 test samples).
 
-| Model | Accuracy | Macro F1 |
-|---|---:|---:|
-| Majority-class baseline | 26.7% | 0.105 |
-| Sentinel-2 random forest | 51.3% | 0.353 |
-| EnMAP random forest | 53.6% | 0.374 |
-| Sentinel-2 + EnMAP random forest | **55.9%** | **0.392** |
+| Model | Test stands | Accuracy | Macro F1 | Balanced accuracy |
+|---|---:|---:|---:|---:|
+| Sentinel-2 flat RF | 636 | 71.9% | 0.542 | 61.2% |
+| Sentinel-2 hierarchical RF | 636 | 73.0% | **0.571** | **62.9%** |
+| Sentinel-2 + EnMAP flat RF | 375 | 74.7% | 0.565 | 59.9% |
+| Sentinel-2 + EnMAP hierarchical RF | 375 | **74.9%** | 0.569 | 60.0% |
 
-EnMAP alone scored 0.021 higher in macro F1 than Sentinel-2 alone. The combined model, selected using the two development areas, scored highest on this holdout. The test covers 53.3% of the available South Estonia stands and includes only one aspen stand, so performance in other areas and on rare species remains uncertain.
+The combined hierarchical model achieved the highest overall accuracy (74.9%), which was 1.9 percentage points higher than that of the Sentinel-2 hierarchical model. However, the Sentinel-2 hierarchical model achieved the highest macro F1-score and balanced accuracy.
 
-### Per-class results for Sentinel-2 + EnMAP
+The two feature configurations were evaluated on different test sets, so these differences cannot be attributed solely to the inclusion of EnMAP imagery.
+
+### Per-class results for Sentinel-2 + EnMAP (hierarchical RF)
 
 | Registry class | Test stands | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| HB (aspen) | 1 | 0.000 | 0.000 | 0.000 |
-| KS (birch) | 174 | 0.840 | 0.241 | 0.375 |
-| KU (spruce) | 236 | 0.493 | 0.610 | 0.545 |
-| MA (pine) | 240 | 0.576 | 0.742 | 0.648 |
+| MA (pine) | 121 | 0.760 | 0.785 | 0.772 |
+| KS (birch) | 110 | 0.777 | 0.855 | 0.814 |
+| KU (spruce) | 133 | 0.793 | 0.662 | 0.721 |
+| LM (black alder) | 5 | 0.333 | 0.200 | 0.250 |
+| HB (aspen) | 6 | 0.200 | 0.500 | 0.286 |
 
-### Confusion matrix for Sentinel-2 + EnMAP
+Pine, birch and spruce account for most of the dataset and achieved substantially higher F1-scores than the underrepresented species. Grey alder (LV) and other species (MUU) were absent from the test set. Macro F1 is calculated over the classes present in the test set.
 
-Rows show the forest registry class and columns show the predicted class. Entries are counts of forest stands.
+The final modeling and evaluation code is in [TreeSpecies_RF.ipynb](TreeSpecies_RF.ipynb). The earlier geographical holdout experiment is documented in [Homework 10, Tasks 2 and 3](IDS2026_HW10.ipynb).
 
-| Registry class | Predicted HB | Predicted KS | Predicted KU | Predicted MA |
-|---|---:|---:|---:|---:|
-| HB | 0 | 0 | 1 | 0 |
-| KS | 0 | 42 | 89 | 43 |
-| KU | 0 | 4 | 144 | 88 |
-| MA | 0 | 4 | 58 | 178 |
+## Conclusion
 
-The modeling and evaluation code is in [Homework 10, Tasks 2 and 3](IDS2026_HW10-2.ipynb).
+The inclusion of EnMAP hyperspectral imagery was associated with only a marginal increase in overall classification accuracy. For the hierarchical models, neither macro F1-score nor balanced accuracy improved. The final results therefore suggest limited additional benefit from EnMAP data for dominant tree species classification in our study, although the different test sets prevent a definitive comparison.
+
+Sentinel-2 imagery alone provided comparable classification performance. Class imbalance remains a major limitation, particularly for aspen and black alder. Future work should evaluate both feature configurations on identical forest stands, use spatially independent test areas and include more samples of underrepresented species.
 
 ## Notes and limitations
 
 - The full EnMAP dataset is too large to process on a laptop, so only a few diverse sub-areas are used for training, validation and testing.
-- Forest registry labels are stand-level, so pixel labels can be noisy (mixed stands, recent cuttings).
+- Forest registry labels describe the dominant species at stand level, so mixed stands and recent cuttings can introduce label noise.
+- Random train/test splits may include spatially correlated stands, limiting conclusions about generalization to unseen areas.
 - The scope is intentionally kept simple for a course project.
 
 ## Data sources and acknowledgements
