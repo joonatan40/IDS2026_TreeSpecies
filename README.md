@@ -75,7 +75,7 @@ The final modeling and evaluation code is in [TreeSpecies_RF.ipynb](TreeSpecies_
 
 The inclusion of EnMAP hyperspectral imagery was associated with only a marginal increase in overall classification accuracy. For the hierarchical models, neither macro F1-score nor balanced accuracy improved. The final results therefore suggest limited additional benefit from EnMAP data for dominant tree species classification in our study, although the different test sets prevent a definitive comparison.
 
-Sentinel-2 imagery alone provided comparable classification performance. Class imbalance remains a major limitation, particularly for aspen and black alder. Future work should evaluate both feature configurations on identical forest stands, use spatially independent test areas and include more samples of underrepresented species.
+Sentinel-2 imagery alone provided comparable classification performance. Class imbalance remains a major limitation, particularly for aspen and black alder. Future work should evaluate both feature configurations on identical forest stands, use spatially independent test areas and include more samples, especially of underrepresented species.
 
 ## Notes and limitations
 
