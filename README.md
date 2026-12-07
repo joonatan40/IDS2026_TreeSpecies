@@ -10,9 +10,9 @@ The framework of this project is based on Liis Lille's masters thesis: https://g
 
 - **Reference data:** the official Estonian forest registry vector data, downloaded via WFS.
 - **Imagery:** Sentinel-2 L2A (Copernicus) and EnMAP hyperspectral scenes.
-- **Study areas:** three 10 × 10 km areas: `pohja_eesti`, `tartumaa`, `louna_eesti`. All forest stands that are located in these areas.
+- **Study areas:** three 10 × 10 km areas: `pohja_eesti` (Northern-Estonia), `tartumaa` (Tartu County), `louna_eesti` (Southern-Estonia). All forest stands that are located in these areas.
 - **Classes (7):** `MA`, `KS`, `KU`, `LV`, `LM`, `HB`, `MUU` (dominant tree species groups from the forest registry).
-- **Baseline model:** Random Forest using stand-level Sentinel-2 features and dominant species labels from the forest registry.
+- **Baseline model:** Random Forest using stand-level average of Sentinel-2 features values and dominant species labels from the forest registry.
 
 ## Repository structure
 
@@ -32,7 +32,7 @@ The framework of this project is based on Liis Lille's masters thesis: https://g
 
 1. Download forest registry stands for each study area and reproject to EPSG:3301.
 2. Clip Sentinel-2 and EnMAP imagery to the bounding boxes of the study areas.
-3. Extract mean spectral features from valid pixels within each forest stand, using a 10 m inner buffer to reduce boundary effects. Sentinel-2 features include 10 spectral bands and four vegetation indices (NDVI, NDRE, NDMI and NBR).
+3. Extract mean spectral features from valid pixels within each forest stand, using a 10 m inner buffer to reduce boundary effects. Sentinel-2 features include 10 spectral bands and four vegetation indices (NDVI, NDRE, NDMI and NBR). EnMAP includes 2019 spectral bands.
 4. Label each forest stand with its dominant tree species from the forest registry.
 5. Prepare two datasets: Sentinel-2 only and Sentinel-2 combined with EnMAP. Split each dataset randomly into 70% training and 30% test data across the three study areas.
 6. Train two Random Forest classifiers on each dataset:
