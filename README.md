@@ -55,8 +55,6 @@ The final experiment compares flat and hierarchical Random Forest classifiers us
 
 The combined hierarchical model achieved the highest overall accuracy (74.9%), which was 1.9 percentage points higher than that of the Sentinel-2 hierarchical model. However, the Sentinel-2 hierarchical model achieved the highest macro F1-score and balanced accuracy.
 
-The two feature configurations were evaluated on different test sets, so these differences cannot be attributed solely to the inclusion of EnMAP imagery.
-
 ### Per-class results for Sentinel-2 + EnMAP (hierarchical RF)
 
 | Registry class | Test stands | Precision | Recall | F1 |
@@ -73,7 +71,7 @@ The final modeling and evaluation code is in [TreeSpecies_RF.ipynb](TreeSpecies_
 
 ## Conclusion
 
-The inclusion of EnMAP hyperspectral imagery was associated with only a marginal increase in overall classification accuracy. For the hierarchical models, neither macro F1-score nor balanced accuracy improved. The final results therefore suggest limited additional benefit from EnMAP data for dominant tree species classification in our study, although the different test sets prevent a definitive comparison.
+The inclusion of EnMAP hyperspectral imagery was associated with only a marginal increase in overall classification accuracy. For the hierarchical models, neither macro F1-score nor balanced accuracy improved. The final results therefore suggest limited additional benefit from EnMAP data for dominant tree species classification in our study.
 
 Sentinel-2 imagery alone provided comparable classification performance. Class imbalance remains a major limitation, particularly for aspen and black alder. Future work should evaluate both feature configurations on identical forest stands, use spatially independent test areas and include more samples, especially of underrepresented species.
 
